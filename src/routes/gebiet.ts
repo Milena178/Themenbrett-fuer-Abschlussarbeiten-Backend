@@ -1,0 +1,135 @@
+import express from "express";
+import { GebietResource } from "../../src/Resources";
+import { createGebiet, deleteGebiet, getAlleGebiete, updateGebiet, getGebiet } from "../services/GebietService";
+import { getAlleThemen } from "../services/ThemaService";
+import { body, matchedData, param, validationResult } from "express-validator";
+
+export const gebietRouter = express.Router();
+
+//GET api/gebiet/alle
+gebietRouter.get("/alle",
+    async (_req, res) => {
+        const gebiete = await getAlleGebiete();
+        res.send(gebiete); // Default Status 200
+    })
+
+
+//GET /gebiet/:id/themen
+gebietRouter.get("/:id/themen",
+    async (req, res) => {
+        const id = req.params!.id;
+
+        try {
+            const themen = await getAlleThemen(id);
+            res.send(themen);
+        } catch (err) {
+            res.sendStatus(404);
+        }
+    })
+
+//GET /api/gebiet/:id
+gebietRouter.get("/:id",
+    async (req, res, next) => {
+        const id = req.params!.id;
+        if (id === "alle") {
+            res.set("Allow", "GET")
+            res.sendStatus(405);
+            return;
+        }
+
+        try {
+            const gebiet = await getGebiet(id)
+            res.send(gebiet);
+        } catch (err) {
+            res.sendStatus(400);
+        }
+    });
+
+//POST /api/gebiet
+gebietRouter.post("/",
+    body("id").not().exists(),
+    body("name").isString().isLength({ min: 1, max: 100 }),
+    body("verwalter").isString().isLength({ min: 1, max: 100 }),
+    body("beschreibung").isString().isLength({ min: 1, max: 100 }),
+    body("public").optional().isBoolean(),
+    body("closed").optional().isBoolean(),
+
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            res.status(400)
+                .send({ errors: errors.array() });
+            return;
+        }
+        try {
+            const gebietData = matchedData(req) as GebietResource;
+            const created = await createGebiet(gebietData);
+            res.status(201).send(created);
+            return;
+        } catch (err) {
+            res.sendStatus(400);
+        }
+    });
+
+
+//PUT /api/gebiet/:id
+gebietRouter.put("/:id",
+    param("id").isString(),
+    body("id").isString(),
+    body("name").isString().isLength({ min: 1, max: 100 }),
+    body("verwalter").isString().isLength({ min: 1, max: 100 }),
+    body("beschreibung").isString().isLength({ min: 1, max: 100 }),
+    body("public").optional().isBoolean(),
+    body("closed").optional().isBoolean(),
+
+    body("id").custom((value, { req }) => {
+        if (value !== req.params!.id) throw new Error("ID falsch");
+        return true;
+    }),
+
+    param("id").custom((value, { req }) => {
+        if (value !== req.body!.id) throw new Error("ID falsch");
+        return true;
+    }),
+
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            res.status(400)
+                .send({ errors: errors.array() });
+            return;
+        }
+
+        try {
+            const gebietData = matchedData(req) as GebietResource;
+
+            if (!gebietData.id) {
+                gebietData.id = req.params!.id;
+            }
+            const updated = await updateGebiet(gebietData);
+            res.status(200).send(updated);
+        } catch (err) {
+            res.sendStatus(400);
+        }
+    });
+
+//DELETE /api/gebiet/:id
+gebietRouter.delete("/:id",
+    param("id").isString(),
+
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            res.status(400)
+                .send({ errors: errors.array() });
+            return;
+        }
+
+        try {
+            const id = req.params!.id;
+            await deleteGebiet(id);
+            res.sendStatus(204);
+        } catch (err) {
+            res.sendStatus(404);
+        }
+    })

@@ -1,5 +1,5 @@
 {
-    "chat.agent.enabled": false, "chat.commandCenter.enabled": false,"chat.disableAIFeatures": true,"inlineChat.accessibleDiffView": "off","terminal.integrated.initialHint": false,"github.copilot.enable": { "*": false },
+    "chat.agent.enabled": false, "chat.commandCenter.enabled": false,"chat.disableAIFeatures": false,"inlineChat.accessibleDiffView": "off","terminal.integrated.initialHint": false,"github.copilot.enable": { "*": false },
     "typescript.preferences.importModuleSpecifier": "relative",
     "jest.runMode": {
         "type": "on-save",
