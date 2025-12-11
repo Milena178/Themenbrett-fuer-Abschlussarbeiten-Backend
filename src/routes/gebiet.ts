@@ -41,7 +41,7 @@ gebietRouter.get("/:id",
             const gebiet = await getGebiet(id)
             res.send(gebiet);
         } catch (err) {
-            res.sendStatus(400);
+            res.sendStatus(404);
         }
     });
 
@@ -109,7 +109,7 @@ gebietRouter.put("/:id",
             const updated = await updateGebiet(gebietData);
             res.status(200).send(updated);
         } catch (err) {
-            res.sendStatus(400);
+            res.sendStatus(404);
         }
     });
 

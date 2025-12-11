@@ -8,7 +8,7 @@ import { deleteGebiet } from "./GebietService";
  * Erzeugt einen Prof. Das Passwort darf nicht zurückgegeben werden.
  */
 export async function createProf(profResource: ProfResource): Promise<ProfResource> {
-        const prof = await Prof.create({
+    const prof = await Prof.create({
         name: profResource.name,
         titel: profResource.titel,
         campusID: profResource.campusID,
@@ -33,7 +33,9 @@ export async function createProf(profResource: ProfResource): Promise<ProfResour
 export async function updateProf(profResource: ProfResource): Promise<ProfResource> {
     const prof = await Prof.findById(profResource.id).exec();
     if (!prof) {
-        throw new Error(`No prof with id ${profResource.id} found, cannot update`);
+        const err: any = new Error(`No prof with id ${profResource.id} found, cannot update`);
+        err.name = "NotFoundError";
+        throw err;
     }
     prof.name = profResource.name;
     // may be deleted, so no check
@@ -64,7 +66,9 @@ export async function deleteProf(id: string): Promise<void> {
     const profId = new Types.ObjectId(id);
     const res = await Prof.deleteOne({ _id: profId }).exec();
     if (res.deletedCount !== 1) {
-        throw new Error(`No prof with id ${id} deleted, probably id not valid`);
+        const err: any = new Error(`No prof with id ${id} deleted, probably id not valid`);
+        err.name = "NotFoundError";
+        throw err;
     }
     const gebiete = await Gebiet.find({ verwalter: profId }).exec();
     for (const gebiet of gebiete) {

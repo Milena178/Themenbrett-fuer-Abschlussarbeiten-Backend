@@ -6,7 +6,7 @@ import { ProfResource } from "../../src/Resources";
 test("POST, einfacher Positivtest", async () => {
     // arrange:
     // nichts zu tun
-    
+
     // act:
     const testee = supertest(app);
     const response = await testee.post("/api/prof")
@@ -30,7 +30,7 @@ test("POST, einfacher Positivtest", async () => {
     // Sie können folgende Zeile für eigene Tests übernehmen, jedoch
     // müssen Sie dann zwingend erklären können, was some bedeutet, wo es definiert wird
     // und was die Argumente sind.
-    expect(profs.some(p => p.id === response.body.id)).toBe(true);    
+    expect(profs.some(p => p.id === response.body.id)).toBe(true);
 })
 
 test("PUT, einfacher Positivtest", async () => {
@@ -103,11 +103,38 @@ test("Get, alle Profs", async () => {
     });
 
     //act:
-    const response =  await supertest(app).get(`/api/prof/alle`);
+    const response = await supertest(app).get(`/api/prof/alle`);
 
     //assert:
     expect(response.statusCode).toBe(200);
 
     const profRes = response.body as ProfResource;
     expect(profRes).toEqual([prof]);
+})
+
+test("POST, duplicate campusID", async () => {
+    const prof = await createProf({
+        name: "Mein Prof",
+        campusID: "MP",
+        password: "abcABC123!§",
+        admin: false
+    });
+
+    const response = await supertest(app).post(`/api/prof`).send({
+        name: "Prof",
+        campusID: "MP",
+        password: "abcA23!§",
+        admin: false
+    })
+
+    expect(response.statusCode).toBe(400);
+})
+
+test("POST, fehlende Felder", async () => {
+    const response = await supertest(app).post(`/api/prof`).send({
+        name: "Prof",
+        campusID: "MP",
+    })
+
+    expect(response.statusCode).toBe(400);
 })

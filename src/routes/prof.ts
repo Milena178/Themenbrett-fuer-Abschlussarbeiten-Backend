@@ -2,6 +2,7 @@ import express from "express";
 import { ProfResource } from "../../src/Resources";
 import { createProf, deleteProf, getAlleProfs, updateProf } from "../services/ProfService";
 import { body, param, matchedData, validationResult } from "express-validator";
+import { Prof } from "../model/ProfModel";
 
 export const profRouter = express.Router();
 
@@ -23,11 +24,29 @@ profRouter.get("/:id",
         res.sendStatus(405);
     });
 
+profRouter.put("/alle",
+    async (_req, res, _next) => {
+        res.set("Allow", "")
+        res.sendStatus(405);
+    });
+
+profRouter.delete("/alle",
+    async (_req, res, _next) => {
+        res.set("Allow", "")
+        res.sendStatus(405);
+    });
 
 // Validierung
 profRouter.post("/",
     body("name").isString().isLength({ min: 1, max: 100 }),
-    body("campusID").isString().isLength({ min: 1, max: 100 }),
+    body("campusID").isString().isLength({ min: 1, max: 100 })
+        .custom(async value => {
+            const exists = await Prof.findOne({ campusID: value });
+            if (exists) {
+                throw new Error("campusID exists");
+            }
+            return true;
+        }),
     body("password").isStrongPassword(),
     body("admin").isBoolean(),
     body("id").not().exists(),
@@ -44,11 +63,15 @@ profRouter.post("/",
             const profData = matchedData(req) as ProfResource;
             const created = await createProf(profData);
             res.status(201).send(created);
-        } catch (err) {
-            res.sendStatus(400);
+            return;
+        } catch (err: any) {
+            if (err.name === "NotFoundError") {
+                return res.sendStatus(404);
+            }
+            return res.sendStatus(400);
         }
-    }
-);
+    });
+
 /** 
  * Alternative zur Erzeugung der Fehler im Handler:
  * mit custom error handler bei Validation: 
@@ -65,7 +88,17 @@ profRouter.put("/:id",
     param("id").isString(),
     body("id").isString(),
     body("name").isString().isLength({ min: 1, max: 100 }),
-    body("campusID").exists().isString().isLength({ min: 1, max: 100 }),
+    body("campusID").exists().isString().isLength({ min: 1, max: 100 })
+        .custom(async (value, { req }) => {
+            const exists = await Prof.findOne({ campusID: value });
+            if (!exists) {
+                return true;
+            }
+            if (exists.id !== req.params!.id) {
+                throw new Error("campusID exists");
+            }
+            return true;
+        }),
     body("password").optional().isStrongPassword(),
     body("admin").isBoolean(),
 
@@ -92,7 +125,7 @@ profRouter.put("/:id",
             const updated = await updateProf(profData);
             res.status(200).send(updated);
         } catch (err) {
-            res.sendStatus(400);
+            res.sendStatus(404);
         }
     });
 
@@ -111,7 +144,7 @@ profRouter.delete("/:id",
             await deleteProf(req.params!.id);
             res.sendStatus(204)
         } catch (err) {
-            res.sendStatus(400);
+            res.sendStatus(404);
         }
     }
 )
