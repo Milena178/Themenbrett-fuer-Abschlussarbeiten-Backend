@@ -1,5 +1,6 @@
-import { JwtPayload, sign, verify } from "jsonwebtoken";
+import { JsonWebTokenError, JwtPayload, sign, verify } from "jsonwebtoken";
 import { login } from "./AuthenticationService";
+import { LoginResource } from "../Resources";
 
 export async function verifyPasswordAndCreateJWT(campusID: string, password: string): Promise<string | undefined> {
     const secret = process.env.JWT_SECRET;
@@ -34,10 +35,33 @@ export async function verifyPasswordAndCreateJWT(campusID: string, password: str
             expiresIn: ttl,
             algorithm: "HS256"
         });
-        
-        return jwtString;
+
+    return jwtString;
 }
 
 export function verifyJWT(jwtString: string | undefined): LoginResource {
-    throw new Error("Function verifyJWT not implemented");
+    if (!jwtString) {
+        throw new JsonWebTokenError("JWT not found");
+    }
+
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error("JWT_SECRET not found");
+    }
+
+    try {
+        const payload = verify(jwtString, secret) as JwtPayload;
+
+        if (!payload.sub || !payload.role || !payload.exp) {
+            throw new JsonWebTokenError("invalid payload");
+        }
+
+        return {
+            id: payload.sub,
+            role: payload.role as "a" | "u",
+            exp: payload.exp
+        };
+    } catch (err) {
+        throw err;
+    }
 }
