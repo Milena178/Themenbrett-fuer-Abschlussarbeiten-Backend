@@ -1,14 +1,31 @@
 import app from "../../src/app";
 import { createProf, getAlleProfs } from "../../src/services/ProfService";
-import supertest from "supertest";
 import { ProfResource } from "../../src/Resources";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
+import { Prof } from "../../src/model/ProfModel";
+
+let max: ProfResource;
+let profId: string;
+
+beforeEach(async () => {
+    
+    max = await Prof.create({
+        name: "Max",
+        campusID: "mamu2893",
+        password: "AZgs412",
+        admin: false
+    });
+    profId = max.id!;
+
+    await performAuthentication("mamu2893","AZgs412");
+});
 
 test("POST, einfacher Positivtest", async () => {
     // arrange:
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/prof")
         .send({
             name: "Mein Prof",
@@ -43,7 +60,7 @@ test("PUT, einfacher Positivtest", async () => {
     });
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/prof/${profRes.id}`)
         .send({
             id: profRes.id,
@@ -79,7 +96,7 @@ test("DELETE, einfacher Positivtest", async () => {
     });
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/prof/${profRes.id}`).send();
 
     // assert:
@@ -103,13 +120,13 @@ test("Get, alle Profs", async () => {
     });
 
     //act:
-    const response = await supertest(app).get(`/api/prof/alle`);
+    const response = await supertestWithAuth(app).get(`/api/prof/alle`);
 
     //assert:
     expect(response.statusCode).toBe(200);
 
-    const profRes = response.body as ProfResource;
-    expect(profRes).toEqual([prof]);
+    const profRes = response.body as ProfResource[];
+    expect(profRes.some(p => p.id === prof.id)).toBe(true);
 })
 
 test("POST, duplicate campusID", async () => {
@@ -120,7 +137,7 @@ test("POST, duplicate campusID", async () => {
         admin: false
     });
 
-    const response = await supertest(app).post(`/api/prof`).send({
+    const response = await supertestWithAuth(app).post(`/api/prof`).send({
         name: "Prof",
         campusID: "MP",
         password: "abcA23!§",
@@ -131,7 +148,7 @@ test("POST, duplicate campusID", async () => {
 })
 
 test("POST, fehlende Felder", async () => {
-    const response = await supertest(app).post(`/api/prof`).send({
+    const response = await supertestWithAuth(app).post(`/api/prof`).send({
         name: "Prof",
         campusID: "MP",
     })

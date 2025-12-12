@@ -1,14 +1,33 @@
 import app from "../../src/app";
+import { Prof } from "../../src/model/ProfModel";
+import { ProfResource } from "../../src/Resources";
 import { createProf } from "../../src/services/ProfService";
 import "restmatcher"; // Stelle neue Jest-Matcher zur Verfügung
 import supertest from "supertest";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
+
+let max: ProfResource;
+let profId: string;
+
+beforeEach(async () => {
+    
+    max = await Prof.create({
+        name: "Max",
+        campusID: "mamu2893",
+        password: "AZgs412",
+        admin: false
+    });
+    profId = max.id!;
+
+    await performAuthentication("mamu2893","AZgs412");
+});
 
 test("POST, fehlende CampusID", async () => {
     // arrange:
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/prof")
         .send({
             name: "Mein Prof",
@@ -42,7 +61,7 @@ test("PUT, Konsistenz ID in Parameter und Body", async () => {
     });
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/prof/${profRes.id}`)
         .send({
             id: andererProfRes.id, // andere ID als in Parameter
@@ -65,7 +84,7 @@ test("DELETE, keine MongoID", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/prof/keineMongoID`).send();
 
     // assert:
@@ -81,7 +100,7 @@ test("POST, positiv", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/prof")
         .send({
             name: "Mein Prof",

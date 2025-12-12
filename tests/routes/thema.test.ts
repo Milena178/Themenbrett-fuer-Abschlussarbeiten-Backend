@@ -1,10 +1,10 @@
 import app from "../../src/app";
-import supertest from "supertest";
-import { GebietResource, ProfResource, ThemaResource } from "../../src/Resources";
-import { createThema, updateThema, deleteThema, getAlleThemen, getThema } from "../../src/services/ThemaService";
+import { ProfResource, ThemaResource } from "../../src/Resources";
+import { createThema, getAlleThemen } from "../../src/services/ThemaService";
 import { Prof } from "../../src/model/ProfModel";
 import { Gebiet, IGebiet } from "../../src/model/GebietModel";
 import { HydratedDocument } from "mongoose";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
 
 
 let max: ProfResource;
@@ -20,6 +20,8 @@ beforeEach(async () => {
     });
     profId = max.id!;
 
+    await performAuthentication("mamu2893","AZgs412");
+
     geb = await Gebiet.create({
         name: "Ein Gebiet",
         public: true,
@@ -29,7 +31,7 @@ beforeEach(async () => {
 });
 
 test("POST, einfacher Positivtest", async () => {
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/thema")
         .send({
             titel: "Ein Thema",
@@ -48,7 +50,7 @@ test("POST, einfacher Positivtest", async () => {
 });
 
 test("POST, einfacher negativtest", async () => {
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/thema")
         .send({
             beschreibung: "blabla",
@@ -73,7 +75,7 @@ test("PUT, einfacher Positivtest", async () => {
         betreuer: profId
     });
     
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/thema/${themaRes.id}`)
         .send({
             id: themaRes.id,
@@ -112,7 +114,7 @@ test("GET, einfacher Positivtest", async () => {
         betreuer: profId
     });
     
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.get(`/api/thema/${themaRes.id}`);
 
     expect(response.status).toBe(200);
@@ -137,7 +139,7 @@ test("DELETE, einfacher Positivtest", async () => {
         betreuer: profId
     });
 
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/thema/${themaRes.id}`);
 
     expect(response.status).toBe(204);

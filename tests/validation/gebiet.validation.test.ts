@@ -4,6 +4,7 @@ import supertest from "supertest";
 import { ProfResource } from "../../src/Resources";
 import { Prof } from "../../src/model/ProfModel";
 import { createGebiet } from "../../src/services/GebietService";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
 
 let max: ProfResource;
 let profId: string;
@@ -16,6 +17,9 @@ beforeEach(async () => {
         admin: false
     });
     profId = max.id!;
+
+    await performAuthentication("mamu2893","AZgs412");
+
 });
 
 test("POST, fehlender verwalter", async () => {
@@ -23,7 +27,7 @@ test("POST, fehlender verwalter", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/gebiet")
         .send({
             name: "Ein Gebiet",
@@ -45,7 +49,7 @@ test("POST, positiv", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/gebiet")
         .send({
             name: "Ein Gebiet",
@@ -79,7 +83,7 @@ test("PUT, Konsistenz ID in Parameter und Body", async () => {
     });
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/gebiet/${gebietRes.id}`)
         .send({
             id: anderesGebiet.id, // andere ID als in Parameter
@@ -104,7 +108,7 @@ test("DELETE, keine MongoID", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/gebiet/keineMongoID`).send();
 
     // assert:

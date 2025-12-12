@@ -6,6 +6,7 @@ import { ProfResource } from "../../src/Resources";
 import { HydratedDocument } from "mongoose";
 import { Gebiet, IGebiet } from "../../src/model/GebietModel";
 import { Prof } from "../../src/model/ProfModel";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
 
 let max: ProfResource;
 let profId: string;
@@ -20,6 +21,8 @@ beforeEach(async () => {
     });
     profId = max.id!;
 
+    await performAuthentication("mamu2893","AZgs412");
+
     geb = await Gebiet.create({
         name: "Ein Gebiet",
         public: true,
@@ -33,7 +36,7 @@ test("POST, fehlender Betreuer", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/thema")
         .send({
             titel: "Ein Titel",
@@ -56,7 +59,7 @@ test("POST, positiv", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/thema")
         .send({
             titel: "Ein Titel",
@@ -89,7 +92,7 @@ test("PUT, Konsistenz ID in Parameter und Body", async () => {
     });
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/thema/${themaRes.id}`)
         .send({
             id: anderesThema.id, // andere ID als in Parameter
@@ -113,7 +116,7 @@ test("DELETE, keine MongoID", async () => {
     // nichts zu tun
 
     // act:
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/thema/keineMongoID`).send();
 
     // assert:

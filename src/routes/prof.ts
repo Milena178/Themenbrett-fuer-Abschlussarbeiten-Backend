@@ -3,41 +3,42 @@ import { ProfResource } from "../../src/Resources";
 import { createProf, deleteProf, getAlleProfs, updateProf } from "../services/ProfService";
 import { body, param, matchedData, validationResult } from "express-validator";
 import { Prof } from "../model/ProfModel";
+import { optionalAuthentication, requiresAuthentication } from "./authentication";
 
 export const profRouter = express.Router();
 
-profRouter.get("/alle",
+profRouter.get("/alle", optionalAuthentication,
     async (_req, res) => {
         const profs = await getAlleProfs();
         res.send(profs); // Default Status 200
     })
 
-profRouter.get("/",
+profRouter.get("/", optionalAuthentication,
     async (_req, res, _next) => {
         res.set("Allow", "POST")
         res.sendStatus(405);
     });
 
-profRouter.get("/:id",
+profRouter.get("/:id", optionalAuthentication,
     async (_req, res, _next) => {
         res.set("Allow", "PUT, DELETE")
         res.sendStatus(405);
     });
 
-profRouter.put("/alle",
+profRouter.put("/alle", optionalAuthentication,
     async (_req, res, _next) => {
         res.set("Allow", "")
         res.sendStatus(405);
     });
 
-profRouter.delete("/alle",
+profRouter.delete("/alle", optionalAuthentication,
     async (_req, res, _next) => {
         res.set("Allow", "")
         res.sendStatus(405);
     });
 
 // Validierung
-profRouter.post("/",
+profRouter.post("/", requiresAuthentication,
     body("name").isString().isLength({ min: 1, max: 100 }),
     body("campusID").isString().isLength({ min: 1, max: 100 })
         .custom(async value => {
@@ -84,7 +85,7 @@ profRouter.post("/",
  *  ```
  * und diese Custom-Validation bei param("id") und body("id") einfügen.
  */
-profRouter.put("/:id",
+profRouter.put("/:id", requiresAuthentication,
     param("id").isString(),
     body("id").isString(),
     body("name").isString().isLength({ min: 1, max: 100 }),
@@ -129,7 +130,7 @@ profRouter.put("/:id",
         }
     });
 
-profRouter.delete("/:id",
+profRouter.delete("/:id", requiresAuthentication,
     param("id").isString(),
 
     async (req, res) => {

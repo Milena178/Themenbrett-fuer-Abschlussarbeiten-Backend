@@ -3,11 +3,12 @@ import { GebietResource } from "../../src/Resources";
 import { createGebiet, deleteGebiet, getAlleGebiete, updateGebiet, getGebiet } from "../services/GebietService";
 import { getAlleThemen } from "../services/ThemaService";
 import { body, matchedData, param, validationResult } from "express-validator";
+import { optionalAuthentication, requiresAuthentication } from "./authentication";
 
 export const gebietRouter = express.Router();
 
 //GET api/gebiet/alle
-gebietRouter.get("/alle",
+gebietRouter.get("/alle", optionalAuthentication,
     async (_req, res) => {
         const gebiete = await getAlleGebiete();
         res.send(gebiete); // Default Status 200
@@ -15,7 +16,7 @@ gebietRouter.get("/alle",
 
 
 //GET /gebiet/:id/themen
-gebietRouter.get("/:id/themen",
+gebietRouter.get("/:id/themen", optionalAuthentication,
     async (req, res) => {
         const id = req.params!.id;
 
@@ -28,7 +29,7 @@ gebietRouter.get("/:id/themen",
     })
 
 //GET /api/gebiet/:id
-gebietRouter.get("/:id",
+gebietRouter.get("/:id", optionalAuthentication,
     async (req, res, next) => {
         const id = req.params!.id;
         if (id === "alle") {
@@ -46,7 +47,7 @@ gebietRouter.get("/:id",
     });
 
 //POST /api/gebiet
-gebietRouter.post("/",
+gebietRouter.post("/", requiresAuthentication,
     body("id").not().exists(),
     body("name").isString().isLength({ min: 1, max: 100 }),
     body("verwalter").isString().isLength({ min: 1, max: 100 }),
@@ -73,7 +74,7 @@ gebietRouter.post("/",
 
 
 //PUT /api/gebiet/:id
-gebietRouter.put("/:id",
+gebietRouter.put("/:id", requiresAuthentication,
     param("id").isString(),
     body("id").isString(),
     body("name").isString().isLength({ min: 1, max: 100 }),
@@ -114,7 +115,7 @@ gebietRouter.put("/:id",
     });
 
 //DELETE /api/gebiet/:id
-gebietRouter.delete("/:id",
+gebietRouter.delete("/:id", requiresAuthentication,
     param("id").isString(),
 
     async (req, res) => {

@@ -1,13 +1,14 @@
 import app from "../../src/app";
-import { createGebiet, getAlleGebiete, updateGebiet, } from "../../src/services/GebietService";
-import supertest from "supertest";
+import { createGebiet, getAlleGebiete } from "../../src/services/GebietService";
 import { GebietResource, ProfResource } from "../../src/Resources";
 import { Prof } from "../../src/model/ProfModel";
+import { performAuthentication, supertestWithAuth } from "../supertestWithAuth";
 
 let max: ProfResource;
 let profId: string;
 
 beforeEach(async () => {
+    
     max = await Prof.create({
         name: "Max",
         campusID: "mamu2893",
@@ -15,10 +16,12 @@ beforeEach(async () => {
         admin: false
     });
     profId = max.id!;
+
+    await performAuthentication("mamu2893","AZgs412");
 });
 
 test("POST, einfacher Positivtest", async () => {
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.post("/api/gebiet")
         .send({
             name: "Ein Gebiet",
@@ -45,7 +48,7 @@ test("PUT, einfacher Positivtest", async () => {
         beschreibung: "beschreibung"
     });
 
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.put(`/api/gebiet/${gebietRes.id}`)
         .send({
             id: gebietRes.id,
@@ -73,7 +76,7 @@ test("DELETE, einfacher Positivtest", async () => {
         beschreibung: "beschreibung"
     });
 
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.delete(`/api/gebiet/${gebietRes.id}`);
 
     expect(response.status).toBe(204);
@@ -90,7 +93,7 @@ test("GET, einfacher Positivtest", async () => {
         beschreibung: "beschreibung"
     });
 
-    const testee = supertest(app);
+    const testee = supertestWithAuth(app);
     const response = await testee.get(`/api/gebiet/alle`);
 
     expect(response.status).toBe(200);

@@ -3,10 +3,11 @@ import { ThemaResource } from "../../src/Resources";
 import { createThema, deleteThema, updateThema, getThema, getAlleThemen } from "../services/ThemaService";
 import { body, matchedData, param, validationResult } from "express-validator";
 import { getGebiet } from "../services/GebietService";
+import { optionalAuthentication, requiresAuthentication } from "./authentication";
 
 export const themaRouter = express.Router();
 //POST /api/thema
-themaRouter.post("/",
+themaRouter.post("/", requiresAuthentication,
     body("id").not().exists(),
     body("titel").isString().isLength({ min: 1, max: 100 }),
     body("beschreibung").isString().isLength({ min: 1, max: 100 }),
@@ -46,7 +47,7 @@ themaRouter.post("/",
     });
 
 //GET /api/thema/:id
-themaRouter.get("/:id",
+themaRouter.get("/:id", optionalAuthentication,
     async (req, res) => {
         const id = req.params!.id;
 
@@ -59,7 +60,7 @@ themaRouter.get("/:id",
     })
 
 //PUT /api/thema/:id
-themaRouter.put("/:id",
+themaRouter.put("/:id", requiresAuthentication,
     param("id").isString(),
     body("id").isString(),
     body("titel").isString().isLength({ min: 1, max: 100 }),
@@ -109,7 +110,7 @@ themaRouter.put("/:id",
     });
 
 //DELETE /api/thema/:id
-themaRouter.delete("/:id",
+themaRouter.delete("/:id", requiresAuthentication,
     param("id").isString(),
 
     async (req, res) => {
