@@ -6,7 +6,6 @@ import cookieParser from "cookie-parser";
 
 export const loginRouter = express.Router();
 
-// hier ohne Fehlerbehandlung für die Demo
 const COOKIE_NAME = process.env.COOKIE_NAME!;
 const SECRET = process.env.JWT_SECRET!;
 const TTL = parseInt(process.env.JWT_TTL!);
