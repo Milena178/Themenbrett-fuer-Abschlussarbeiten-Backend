@@ -4,6 +4,7 @@ import { createGebiet, deleteGebiet, getAlleGebiete, updateGebiet, getGebiet } f
 import { getAlleThemen } from "../services/ThemaService";
 import { body, matchedData, param, validationResult } from "express-validator";
 import { optionalAuthentication, requiresAuthentication } from "./authentication";
+import { Gebiet } from "../model/GebietModel";
 
 export const gebietRouter = express.Router();
 
@@ -21,6 +22,14 @@ gebietRouter.get("/:id/themen", optionalAuthentication,
         const id = req.params!.id;
 
         try {
+            const gebiet = await getGebiet(id);
+
+            if (!gebiet.public) {
+                if (!req.profId || req.profId !== gebiet.verwalter) {
+                    return res.sendStatus(403);
+                }
+            }
+
             const themen = await getAlleThemen(id);
             res.send(themen);
         } catch (err) {
@@ -39,7 +48,13 @@ gebietRouter.get("/:id", optionalAuthentication,
         }
 
         try {
-            const gebiet = await getGebiet(id)
+            const gebiet = await getGebiet(id);
+
+            if (!gebiet.public) {
+                if (!req.profId || req.profId !== gebiet.verwalter) {
+                    return res.sendStatus(403);
+                }
+            }
             res.send(gebiet);
         } catch (err) {
             res.sendStatus(404);
@@ -62,14 +77,21 @@ gebietRouter.post("/", requiresAuthentication,
                 .send({ errors: errors.array() });
             return;
         }
+
+        const gebietData = matchedData(req) as GebietResource;
+
+        if (gebietData.verwalter !== req.profId) {
+            return res.sendStatus(403);
+        }
+
         try {
-            const gebietData = matchedData(req) as GebietResource;
             const created = await createGebiet(gebietData);
             res.status(201).send(created);
             return;
         } catch (err) {
             res.sendStatus(400);
         }
+
     });
 
 
@@ -100,13 +122,17 @@ gebietRouter.put("/:id", requiresAuthentication,
                 .send({ errors: errors.array() });
             return;
         }
+        
+        const id = req.params.id;
+        const gebietData = matchedData(req) as GebietResource;
 
         try {
-            const gebietData = matchedData(req) as GebietResource;
+            const exists = await getGebiet(id);
 
-            if (!gebietData.id) {
-                gebietData.id = req.params!.id;
+            if(exists.verwalter !== req.profId){
+                return res.sendStatus(403);
             }
+
             const updated = await updateGebiet(gebietData);
             res.status(200).send(updated);
         } catch (err) {
@@ -126,8 +152,15 @@ gebietRouter.delete("/:id", requiresAuthentication,
             return;
         }
 
+        const id = req.params!.id;
+
         try {
-            const id = req.params!.id;
+            const gebiet = await getGebiet(id);
+
+            if(gebiet.verwalter !== req.profId){
+                return res.sendStatus(403);
+            }
+
             await deleteGebiet(id);
             res.sendStatus(204);
         } catch (err) {

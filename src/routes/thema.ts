@@ -33,6 +33,11 @@ themaRouter.post("/", requiresAuthentication,
                     .send({ errors: errors.array() });
                 return;
             }
+
+            if (req.profId !== gebiet.verwalter && !gebiet.public) {
+                return res.sendStatus(403);
+            }
+
             if (gebiet.closed) {
                 res.status(400)
                     .send({ errors: errors.array() });
@@ -53,6 +58,14 @@ themaRouter.get("/:id", optionalAuthentication,
 
         try {
             const thema = await getThema(id);
+
+            const gebiet = await getGebiet(thema.gebiet);
+            if (!gebiet.public){
+                if(!req.profId || (req.profId !== gebiet.verwalter && req.profId !== thema.betreuer)){ //öffentlich = jeder , privat: verwalter oder betreuer
+                    return res.sendStatus(403);
+                }
+            }
+
             res.send(thema);
         } catch (err) {
             res.sendStatus(404);
@@ -91,7 +104,13 @@ themaRouter.put("/:id", requiresAuthentication,
 
         try {
             const themaData = matchedData(req) as ThemaResource;
-            const gebiet = await getGebiet(themaData.gebiet);
+            const exists = await getThema(themaData.id!);
+            const gebiet = await getGebiet(exists.gebiet);
+
+            if(req.profId !== exists.betreuer && req.profId !== gebiet.verwalter){
+                return res.sendStatus(403);
+            }
+
             if (!gebiet) {
                 res.status(400)
                     .send({ errors: errors.array() });
@@ -123,6 +142,13 @@ themaRouter.delete("/:id", requiresAuthentication,
 
         try {
             const id = req.params!.id;
+            const thema = await getThema(id);
+            const gebiet = await getGebiet(thema.gebiet);
+
+            if (req.profId !== thema.betreuer && req.profId !== gebiet.verwalter) {
+                return res.sendStatus(403);
+            }
+
             await deleteThema(id);
             res.sendStatus(204);
         } catch (err) {

@@ -8,13 +8,19 @@ import { optionalAuthentication, requiresAuthentication } from "./authentication
 export const profRouter = express.Router();
 
 profRouter.get("/alle", optionalAuthentication,
-    async (_req, res) => {
+    async (req, res) => {
+        if (!req.role || req.role !== "a") {
+            return res.sendStatus(403);
+        }
         const profs = await getAlleProfs();
         res.send(profs); // Default Status 200
     })
 
 profRouter.get("/", optionalAuthentication,
-    async (_req, res, _next) => {
+    async (req, res, _next) => {
+        if (!req.role || req.role !== "a") {
+            return res.sendStatus(403);
+        }
         res.set("Allow", "POST")
         res.sendStatus(405);
     });
@@ -53,6 +59,10 @@ profRouter.post("/", requiresAuthentication,
     body("id").not().exists(),
 
     async (req, res) => {
+
+        if (!req.role || req.role !== "a") {
+            return res.sendStatus(403);
+        }
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             res.status(400)
@@ -114,6 +124,9 @@ profRouter.put("/:id", requiresAuthentication,
     }),
 
     async (req, res) => {
+        if (!req.role || req.role !== "a") {
+            return res.sendStatus(403);
+        }
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             res.status(400)
@@ -134,6 +147,15 @@ profRouter.delete("/:id", requiresAuthentication,
     param("id").isString(),
 
     async (req, res) => {
+
+        if (!req.role || req.role !== "a") {
+            return res.sendStatus(403);
+        }
+
+        if (req.profId === req.params.id) {
+            return res.sendStatus(403);
+        }
+
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             res.status(400)

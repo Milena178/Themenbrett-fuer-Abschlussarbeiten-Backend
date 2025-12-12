@@ -13,7 +13,7 @@ beforeEach(async () => {
         name: "Max",
         campusID: "mamu2893",
         password: "AZgs412",
-        admin: false
+        admin: true
     });
     profId = max.id!;
 
