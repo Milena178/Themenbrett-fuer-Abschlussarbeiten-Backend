@@ -85,9 +85,9 @@ test("JTW nicht gefunden", async () => {
 
 test("JTW nicht gefunden", async () => {
     const token = sign(
-        { sub: "423", role: "u" },
-        "falsch",
-        { expiresIn: 300 }
+        { sub: "423", role: "u" }, //payload
+        "falsch",                  //secret
+        { expiresIn: 300 }         
     );
     expect(() => verifyJWT(token)).toThrow(JsonWebTokenError);
 })
