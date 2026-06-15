@@ -3,32 +3,32 @@ import { login } from "./AuthenticationService";
 import { LoginResource } from "../Resources";
 
 export async function verifyPasswordAndCreateJWT(campusID: string, password: string): Promise<string | undefined> {
-    const secret = process.env.JWT_SECRET;
+    const secret = process.env.JWT_SECRET; //Token erzeugen 
     if (!secret) {
         throw new Error("JWT_SECRET not found");
     }
 
-    const ttlString = process.env.JWT_TTL;
+    const ttlString = process.env.JWT_TTL; //lebensdauer des tokens
     if (!ttlString) {
         throw new Error("JWT_TTL not found");
     }
 
-    const ttl = Number(ttlString);
+    const ttl = Number(ttlString); 
     if (Number.isNaN(ttl) || ttl <= 0) {
         throw new Error("JWT_TTL can not be negativ");
     }
 
-    const prof = await login(campusID, password);
+    const prof = await login(campusID, password); //login prüfen
     if (!prof) {
         return undefined;
     }
 
-    const payload: JwtPayload = {
+    const payload: JwtPayload = { //inhalt des tokens 
         sub: prof.id,
         role: prof.role
     }
 
-    const jwtString = sign(
+    const jwtString = sign( //signieren
         payload,
         secret,
         {
@@ -39,7 +39,7 @@ export async function verifyPasswordAndCreateJWT(campusID: string, password: str
     return jwtString;
 }
 
-export function verifyJWT(jwtString: string | undefined): LoginResource {
+export function verifyJWT(jwtString: string | undefined): LoginResource { //verifizeren 
     if (!jwtString) {
         throw new JsonWebTokenError("JWT not found");
     }

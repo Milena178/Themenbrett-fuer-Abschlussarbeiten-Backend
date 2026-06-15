@@ -4,11 +4,13 @@ import { gebietRouter } from './routes/gebiet';
 import { themaRouter } from './routes/thema';
 import cookieParser from 'cookie-parser';
 import { loginRouter } from './routes/login';
+import { configureCORS } from './configCORS';
 
 const app = express();
 
 // Middleware:
 
+configureCORS(app);
 // Wozu wird diese Middleware benötigt?
 app.use(express.json())
 app.use(cookieParser())

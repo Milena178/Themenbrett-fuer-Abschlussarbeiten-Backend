@@ -24,3 +24,20 @@ abgabe*.zip
 *.pdf
 # ignore log files
 *.log
+.env
+.env.local
+.env.*.local
+
+.idea/
+.vscode/
+*.swp
+*.swo
+
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+.yarn/cache
+.pnpm-store
+
+Thumbs.db
+desktop.ini

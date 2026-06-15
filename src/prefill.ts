@@ -64,7 +64,7 @@ export async function prefillDB(): Promise<{
         beschreibung:
             "Eine Web-Anwendung, die es Nutzern ermöglicht, Produkte zu durchsuchen, zu kaufen und zu bewerten.",
         abschluss: "msc",
-        status: "reserviert",
+        status: "offen", //res
         gebiet: gebiet1.id!,
         betreuer: moriarty.id!,
     });
@@ -94,7 +94,7 @@ export async function prefillDB(): Promise<{
         beschreibung:
             "KI-Modell, das ein autonomes Fahrzeug steuert, einschließlich Sensorfusion, Routenplanung und Hindernisvermeidung.",
         abschluss: "msc",
-        status: "reserviert",
+        status: "offen", //res
         gebiet: gebiet2.id!,
         betreuer: moriarty.id!,
     });

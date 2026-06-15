@@ -10,10 +10,11 @@ export const gebietRouter = express.Router();
 
 //GET api/gebiet/alle
 gebietRouter.get("/alle", optionalAuthentication,
-    async (_req, res) => {
-        const gebiete = await getAlleGebiete();
-        res.send(gebiete); // Default Status 200
-    })
+    async (req, res) => {
+        const gebiete = await getAlleGebiete(req.profId);
+        res.send(gebiete);
+    }
+);
 
 
 //GET /gebiet/:id/themen
@@ -122,14 +123,14 @@ gebietRouter.put("/:id", requiresAuthentication,
                 .send({ errors: errors.array() });
             return;
         }
-        
+
         const id = req.params.id;
         const gebietData = matchedData(req) as GebietResource;
 
         try {
             const exists = await getGebiet(id);
 
-            if(exists.verwalter !== req.profId){
+            if (exists.verwalter !== req.profId) {
                 return res.sendStatus(403);
             }
 
@@ -157,7 +158,7 @@ gebietRouter.delete("/:id", requiresAuthentication,
         try {
             const gebiet = await getGebiet(id);
 
-            if(gebiet.verwalter !== req.profId){
+            if (gebiet.verwalter !== req.profId) {
                 return res.sendStatus(403);
             }
 

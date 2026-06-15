@@ -32,7 +32,7 @@ test("POST, fehlende CampusID", async () => {
         .send({
             name: "Mein Prof",
             password: "abcABC123!§",
-            admin: false
+            admin: true
         });
 
     // assert:

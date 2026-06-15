@@ -47,7 +47,8 @@ loginRouter.post("/",
             sameSite: "none"
         });
 
-        res.sendStatus(201);
+        res.status(201).json(loginResult);
+
     })
 loginRouter.get("/",
     async (req, res, next) => {

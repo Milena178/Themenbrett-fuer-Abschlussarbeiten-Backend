@@ -11,35 +11,45 @@ import { Prof } from "../model/ProfModel";
  * - alle eigenen Gebiete, dies ist natürlich nur möglich, wenn die profId angegeben ist.
  */
 export async function getAlleGebiete(profId?: string): Promise<GebietResource[]> {
-      const publicGebiete = await Gebiet.find({ public: true })
-            .populate<{ verwalter: HydratedDocument<ProfResource> }>("verwalter")
-            .exec();
+  // Alle öffentlichen Gebiete
+  const publicGebiete = await Gebiet.find({ public: true })
+    .populate<{ verwalter: HydratedDocument<ProfResource> }>("verwalter")
+    .exec();
 
-      const alleGebiete = [...publicGebiete];
+  const alleGebiete = [...publicGebiete];
 
-      if (profId) {
-            const eigeneGebiete = await Gebiet.find({ verwalter: profId })
-                  .populate<{ verwalter: HydratedDocument<ProfResource> }>("verwalter")
-                  .exec();
+  // Eigene private Gebiete, nur hinzufügen, wenn nicht schon dabei
+  if (profId) {
+    const eigeneGebiete = await Gebiet.find({ verwalter: profId })
+      .populate<{ verwalter: HydratedDocument<ProfResource> }>("verwalter")
+      .exec();
 
-            alleGebiete.push(...eigeneGebiete);
+    for (const g of eigeneGebiete) {
+      if (!alleGebiete.some(a => a.id === g.id)) {
+        alleGebiete.push(g);
       }
+    }
+  }
 
-      const alleGebieteRes = await Promise.all(alleGebiete.map(async (gebiet) => {
-            const themenCount = await Thema.countDocuments({ gebiet: gebiet._id }).exec();
-            return {
-                  id: gebiet.id,
-                  name: gebiet.name,
-                  beschreibung: gebiet.beschreibung,
-                  public: gebiet.public,
-                  closed: gebiet.closed,
-                  verwalter: gebiet.verwalter ? gebiet.verwalter.id: null,
-                  verwalterName: gebiet.verwalter ? gebiet.verwalter.name: undefined,
-                  createdAt: gebiet.createdAt ? dateToString(gebiet.createdAt): undefined,
-                  anzahlThemen: themenCount
-            };
-      }));
-      return alleGebieteRes;
+  // Umwandeln in Ressourcen
+  const alleGebieteRes = await Promise.all(
+    alleGebiete.map(async (gebiet) => {
+      const themenCount = await Thema.countDocuments({ gebiet: gebiet._id }).exec();
+      return {
+        id: gebiet.id,
+        name: gebiet.name,
+        beschreibung: gebiet.beschreibung,
+        public: gebiet.public,
+        closed: gebiet.closed,
+        verwalter: gebiet.verwalter?.id ?? null,
+        verwalterName: gebiet.verwalter?.name,
+        createdAt: gebiet.createdAt ? dateToString(gebiet.createdAt) : undefined,
+        anzahlThemen: themenCount,
+      };
+    })
+  );
+
+  return alleGebieteRes;
 }
 
       /**
